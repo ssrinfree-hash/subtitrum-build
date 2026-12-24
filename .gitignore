@@ -18,8 +18,8 @@ dist/
 .env.production
 .env.*.local
 
-# Данные и бэкапы
-data/
+# Данные и бэкапы (только корневой каталог, не src/lib/data!)
+/data/
 *.db
 *.db-wal
 *.db-shm
