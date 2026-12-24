@@ -79,7 +79,9 @@ export function startWorker(): void {
 }
 
 export function workerStarted(): boolean {
-  return started;
+  // Флаг глобальный: route handlers и instrumentation живут в разных модульных графах.
+  const g = globalThis as unknown as { __subtitrum_worker?: boolean };
+  return g.__subtitrum_worker === true;
 }
 
 function queuedCount(): number {

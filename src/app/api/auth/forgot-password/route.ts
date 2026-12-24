@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
   }
 
   const db = getDb();
-  const user = db.prepare('SELECT id, email FROM users WHERE email = ? AND status = "active"')
+  const user = db.prepare("SELECT id, email FROM users WHERE email = ? AND status = 'active'")
     .get(parsed.data.email.toLowerCase()) as { id: string; email: string } | undefined;
   if (user) {
     const token = randomToken(32);

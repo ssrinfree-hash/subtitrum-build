@@ -28,7 +28,7 @@ export interface CatalogTitle {
 export function catalogTitles(page = 1, perPage = 24, q = ''): { items: CatalogTitle[]; total: number } {
   const db = getDb();
   const like = q ? `%${q}%` : null;
-  const where = like ? 'WHERE t.status = "active" AND (t.name_ru LIKE ? OR t.name_original LIKE ?)' : 'WHERE t.status = "active"';
+  const where = like ? "WHERE t.status = 'active' AND (t.name_ru LIKE ? OR t.name_original LIKE ?)" : "WHERE t.status = 'active'";
   const args = like ? [like, like] : [];
   const total = (db.prepare(`SELECT COUNT(*) AS c FROM titles t ${where}`).get(...args) as { c: number }).c;
   const items = db.prepare(`
