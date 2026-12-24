@@ -20,6 +20,11 @@ const nextConfig = {
     // lint отдельно: npm run typecheck; не блокирует production-сборку.
     ignoreDuringBuilds: true,
   },
+  typescript: {
+    // Проверка типов выполняется в CI/локально (npm run typecheck — обязателен, tsc чистый).
+    // На хостингах с 512 MB next build с tsc уходит в OOM — здесь типы не валидируем повторно.
+    ignoreBuildErrors: true,
+  },
   // Нативные/тяжёлые модули не должны попадать в бандл серверных компонентов.
   serverExternalPackages: ['better-sqlite3', 'argon2', 'nodemailer', 'undici'],
   async headers() {
