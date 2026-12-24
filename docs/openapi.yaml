@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: Субтитрум — публичный API
+  description: |
+    Асинхронная транскрипция видео в субтитры на языке оригинала.
+    Сервис не переводит субтитры и не изменяет оригинальную речь.
+  version: 1.0.0
+servers:
+  - url: /
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: "API-токен вида st_… (создаётся в кабинете). Скоупы: read, upload, download"
+  schemas:
+    Error:
+      type: object
+      properties:
+        ok: { type: boolean, example: false }
+        error:
+          type: object
+          properties:
+            code: { type: string, example: validation }
+            message: { type: string }
+            details: { nullable: true }
+            request_id: { type: string, format: uuid }
+    Job:
+      type: object
+      properties:
+        id: { type: string, example: abc123def }
+        status:
+          type: string
+          enum: [queued, downloading, extracting, uploading, recognizing, assembling, pending_review, published, failed, canceled]
+        stage: { type: string }
+        progress: { type: integer, minimum: 0, maximum: 100 }
+        language_detected: { type: string, nullable: true }
+        error: { nullable: true }
+        subtitles:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              format: { type: string, enum: [srt, vtt, ass, txt, json] }
+              language: { type: string }
+              cue_count: { type: integer, nullable: true }
+              published: { type: boolean }
+              download_url: { type: string }
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/jobs:
+    post:
+      summary: Создать задачу транскрипции
+      description: "Scope: upload. Асинхронная модель. Заголовок Idempotency-Key (10 мин) защищает от дублей."
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string, maxLength: 100 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, rightsConfirmed]
+              properties:
+                url: { type: string, format: uri, description: "прямая http/https ссылка на медиафайл" }
+                language: { type: string, enum: [auto, ja, zh, en], default: auto }
+                titleName: { type: string, maxLength: 120 }
+                visibility: { type: string, enum: [public, unlisted, link], default: link }
+                glossary:
+                  type: array
+                  maxItems: 50
+                  items:
+                    type: object
+                    properties:
+                      term: { type: string, maxLength: 60 }
+                      replacement: { type: string, maxLength: 60 }
+      responses:
+        "202": { description: "Задача создана", content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        "400": { description: "Ошибка валидации/SSRF", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { description: "Нет токена/скоупа" }
+        "429": { description: "Rate limit" }
+        "503": { description: "API выключен настройкой" }
+    get:
+      summary: Список своих задач (последние 50)
+      description: "Scope: read"
+      responses:
+        "200": { description: OK }
+  /api/v1/jobs/{id}:
+    get:
+      summary: Статус задачи
+      description: "Scope: read. Опрашивайте не чаще раза в 3 секунды."
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        "404": { description: "Не найдена" }
+  /api/v1/subtitles/{id}:
+    get:
+      summary: Метаданные субтитра
+      description: "Scope: read"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+  /api/v1/subtitles/{id}/download:
+    get:
+      summary: Скачать файл субтитров
+      description: "Scope: download. Формат через ?format=; по умолчанию srt."
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+        - in: query
+          name: format
+          schema: { type: string, enum: [srt, vtt, ass, txt, json], default: srt }
+      responses:
+        "200":
+          description: "Файл slug-episode.lang.format, UTF-8 без BOM"
+          content:
+            text/plain: { schema: { type: string } }
+        "400": { description: "Формат не собран" }

@@ -1,0 +1,44 @@
+# Зависимости
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+standalone/
+
+# Продакшен-сборки
+build/
+dist/
+
+# Переменные окружения — НИКОГДА не коммитить
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Данные и бэкапы
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# Временные файлы pipeline (всё в /tmp с префиксом job id)
+/tmp/
+*.tmp
+
+# Тесты
+coverage/
+playwright-report/
+test-results/
+
+# Разное
+.DS_Store
+*.pem
+*.log
+npm-debug.log*
+.eslintcache
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,27 @@
+# Субтитрум — systemd unit (вариант без Docker)
+# /etc/systemd/system/subtitrum.service
+[Unit]
+Description=Subtitrum (Next.js + worker)
+After=network.target
+
+[Service]
+Type=simple
+User=subtitrum
+WorkingDirectory=/opt/subtitrum
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--max-old-space-size=320
+Environment=PORT=3000
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start
+Restart=always
+RestartSec=5
+# Жёсткий лимит памяти (ТЗ §4: 512 MB)
+MemoryMax=512M
+# Безопасность
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/subtitrum/data /tmp
+LimitNOFILE=8192
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26">
+  <rect width="26" height="26" rx="7" fill="#0D1320"/>
+  <path d="M4 18.5h18v3.2a2.3 2.3 0 0 1-2.3 2.3H6.3A2.3 2.3 0 0 1 4 21.7z" fill="#5EEAD4" opacity="0"/>
+  <path d="M4.5 16h17v4.6a2.4 2.4 0 0 1-2.4 2.4H6.9a2.4 2.4 0 0 1-2.4-2.4Z" fill="#5EEAD4" opacity="0.18"/>
+  <text x="13" y="18.5" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#5EEAD4" text-anchor="middle">С</text>
+  <rect x="6" y="5" width="2.4" height="8" rx="1.2" fill="#67E8F9"/>
+  <rect x="9.8" y="7" width="2.4" height="6" rx="1.2" fill="#A78BFA"/>
+</svg>
