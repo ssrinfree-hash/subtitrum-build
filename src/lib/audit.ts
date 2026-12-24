@@ -1,5 +1,4 @@
 import { getDb } from '@/db';
-import { randomUUID } from 'node:crypto';
 import { hashIp } from '@/lib/crypto';
 import { reqIp } from '@/lib/auth/guard';
 import type { NextRequest } from 'next/server';
@@ -17,11 +16,11 @@ export function writeAudit(
   metadata?: Record<string, unknown>,
 ): void {
   const db = getDb();
+  // id INTEGER AUTOINCREMENT — свой id не передаём (TEXT в INTEGER = datatype mismatch).
   db.prepare(`
-    INSERT INTO audit_log (id, actor_id, action, entity_type, entity_id, ip_hash, metadata_json, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO audit_log (actor_id, action, entity_type, entity_id, ip_hash, metadata_json, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `).run(
-    randomUUID(),
     actorId,
     action,
     entityType,

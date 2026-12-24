@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
-import { randomUUID } from 'node:crypto';
 import { getDb } from '@/db';
 import { jsonOk, jsonError, requireApiUser } from '@/lib/auth/guard';
 import { writeAudit } from '@/lib/audit';
@@ -37,8 +36,9 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     if (parsed.data.action === 'hide') {
       db.prepare("UPDATE transcription_jobs SET stage_text = 'Скрыто администратором', updated_at = ? WHERE id = ?").run(now, asset.job_id);
     }
-    db.prepare('INSERT INTO moderation_actions (id, queue_id, actor_id, action, reason, created_at) VALUES (?, NULL, ?, ?, ?, ?)')
-      .run(randomUUID(), auth.user.id, `admin:${parsed.data.action}`, 'Действие из админки', now);
+    // moderation_actions.id — INTEGER AUTOINCREMENT, свой id не передаём.
+    db.prepare('INSERT INTO moderation_actions (queue_id, actor_id, action, reason, created_at) VALUES (?, ?, ?, ?, ?)')
+      .run(asset.job_id, auth.user.id, `admin:${parsed.data.action}`, 'Действие из админки', now);
   });
   run();
 
